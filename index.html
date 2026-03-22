@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Threa Armory — Weapon Type Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0c0b09;--surface:#161410;--surface2:#1e1b15;--surface3:#27231b;
+  --border:#332d20;--border-hi:#5a4e35;
+  --gold:#c9a84c;--gold-dim:#7d6630;--gold-glow:rgba(201,168,76,0.10);
+  --text:#dfd0b0;--text-sub:#9a8a68;--text-dim:#524838;
+  --red:#b03020;--red-dim:rgba(176,48,32,0.15);
+  --purple:#9060c0;--purple-dim:rgba(144,96,192,0.15);
+  --t0:#4a4a4a;--t1:#c0392b;--t2:#c05c18;--t3:#b89010;
+  --t4:#2a9d5c;--t5:#1a9080;--t6:#2878c0;--t7:#8040b8;--t8:#d8d8d8;
+  --ff-head:'Cinzel',serif;--ff-body:'Crimson Pro',Georgia,serif;
+  --ff-mono:'JetBrains Mono',monospace;--r:3px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-body);font-size:17px;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+
+/* HEADER */
+#site-header{background:var(--surface);border-bottom:2px solid var(--border);padding:16px 28px;display:flex;align-items:center;gap:18px;}
+#site-header .logo{font-size:26px;}
+#site-header h1{font-family:var(--ff-head);font-size:19px;font-weight:600;letter-spacing:.2em;color:var(--gold);}
+#site-header .sub{font-family:var(--ff-head);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-sub);}
+
+/* LAYOUT */
+.main-wrap{max-width:960px;margin:0 auto;}
+.section{background:var(--surface);border-bottom:2px solid var(--border);padding:20px 26px 24px;}
+.sgap{height:3px;background:var(--bg);}
+.stl{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.stl .lbl{font-family:var(--ff-head);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);white-space:nowrap;}
+.stl .rule{flex:1;height:1px;background:var(--border);}
+
+/* FORM */
+.lbl-s{font-family:var(--ff-head);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-sub);margin-bottom:4px;display:block;}
+input[type="text"],textarea,select{background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:var(--ff-body);font-size:16px;padding:6px 10px;border-radius:var(--r);outline:none;transition:border-color .15s;width:100%;}
+input[type="text"]:focus,textarea:focus,select:focus{border-color:var(--gold-dim);}
+textarea{resize:vertical;min-height:64px;}
+.row{display:grid;gap:12px;margin-bottom:12px;}
+.c2{grid-template-columns:1fr 1fr;}
+.field{display:flex;flex-direction:column;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 14px;border-radius:var(--r);border:1px solid;cursor:pointer;font-family:var(--ff-head);font-size:10px;letter-spacing:.12em;text-transform:uppercase;transition:all .15s;line-height:1;white-space:nowrap;}
+.btn-primary{background:var(--gold-dim);border-color:var(--gold);color:#0c0b09;}
+.btn-primary:hover{background:var(--gold);}
+.btn-ghost{background:transparent;border-color:var(--border);color:var(--text-sub);}
+.btn-ghost:hover{border-color:var(--gold-dim);color:var(--text);}
+.btn-danger{background:transparent;border-color:var(--red-dim);color:var(--red);}
+.btn-danger:hover{background:var(--red-dim);}
+.btn-purple{background:var(--purple-dim);border-color:var(--purple);color:#d0b0f0;}
+.btn-purple:hover{background:rgba(144,96,192,.3);}
+.btn-sm{padding:4px 10px;font-size:9px;}
+.btn-icon{padding:4px 7px;font-size:13px;min-width:24px;}
+.btn-tog{background:transparent;border-color:var(--border);color:var(--text-dim);}
+.btn-tog.tog-on{background:var(--gold-glow);border-color:var(--gold-dim);color:var(--gold);}
+.btn-tog:hover:not(.tog-on){border-color:var(--border-hi);color:var(--text-sub);}
+.empty{text-align:center;padding:26px;color:var(--text-dim);font-style:italic;font-size:15px;}
+
+/* SEGMENTED CONTROL */
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.seg-btn{padding:4px 10px;font-family:var(--ff-head);font-size:9px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;background:transparent;border:none;color:var(--text-dim);transition:all .15s;border-right:1px solid var(--border);}
+.seg-btn:last-child{border-right:none;}
+.seg-btn:hover:not(.seg-on){color:var(--text-sub);}
+.seg-btn.seg-on{background:var(--gold-glow);color:var(--gold);}
+
+/* ARCHETYPE — compact selected display */
+.arch-selected{display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
+.arch-tag{display:inline-flex;align-items:center;gap:3px;padding:3px 7px 3px 5px;border-radius:3px;border:1px solid var(--gold-dim);background:var(--gold-glow);color:var(--gold);font-size:13px;user-select:none;}
+.arch-tag-n{font-family:var(--ff-head);font-size:9px;letter-spacing:.06em;}
+.arch-tag-rm{background:none;border:none;color:var(--gold-dim);cursor:pointer;font-size:11px;padding:0 0 0 2px;line-height:1;transition:color .12s;}
+.arch-tag-rm:hover{color:var(--red);}
+.arch-edit-btn{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:3px;border:1px dashed var(--border);background:transparent;color:var(--text-dim);cursor:pointer;font-family:var(--ff-head);font-size:9px;letter-spacing:.1em;text-transform:uppercase;transition:all .12s;}
+.arch-edit-btn:hover{border-color:var(--gold-dim);color:var(--gold);}
+
+/* ARCHETYPE MODAL */
+#arch-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+#arch-modal.open{opacity:1;pointer-events:all;}
+.arch-modal-box{background:var(--surface);border:1px solid var(--border-hi);border-radius:6px;width:460px;max-width:94vw;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.7);}
+.arch-modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.arch-modal-title{font-family:var(--ff-head);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);}
+.arch-modal-count{font-family:var(--ff-mono);font-size:12px;color:var(--text-sub);margin-left:8px;}
+.arch-modal-close{background:none;border:none;color:var(--text-sub);cursor:pointer;font-size:18px;padding:2px 6px;transition:color .15s;}
+.arch-modal-close:hover{color:var(--text);}
+.arch-modal-grid{display:flex;flex-direction:column;gap:4px;padding:14px 18px;overflow-y:auto;}
+.arch-option{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:4px;border:1px solid var(--border);cursor:pointer;background:var(--bg);transition:all .15s;user-select:none;}
+.arch-option:hover:not(.arch-opt-off){border-color:var(--gold-dim);background:var(--surface2);}
+.arch-option.arch-opt-on{border-color:var(--gold);background:var(--gold-glow);}
+.arch-option.arch-opt-off{opacity:.3;cursor:not-allowed;}
+.arch-opt-e{font-size:20px;line-height:1;flex-shrink:0;width:28px;text-align:center;}
+.arch-opt-body{flex:1;}
+.arch-opt-name{font-family:var(--ff-head);font-size:11px;letter-spacing:.1em;color:var(--text);}
+.arch-opt-on .arch-opt-name{color:var(--gold);}
+.arch-opt-desc{font-size:13px;color:var(--text-sub);line-height:1.3;}
+.arch-modal-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;}
+
+/* STAR STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 4px;}
+.stat-cell{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.stat-lbl{font-family:var(--ff-head);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-sub);}
+.stat-ctrl{display:flex;align-items:center;gap:2px;}
+.stn-btn{background:var(--bg);border:1px solid var(--border);color:var(--text-sub);width:17px;height:17px;border-radius:2px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .1s;flex-shrink:0;}
+.stn-btn:hover:not(:disabled){border-color:var(--gold-dim);color:var(--gold);}
+.stn-btn:disabled{opacity:.2;cursor:not-allowed;}
+.stars{font-family:var(--ff-mono);font-size:11px;letter-spacing:1.5px;cursor:default;position:relative;white-space:nowrap;}
+.stars::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--border-hi);color:var(--text);font-family:var(--ff-head);font-size:9px;letter-spacing:.08em;white-space:nowrap;padding:3px 8px;border-radius:3px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:50;}
+.stars:hover::after{opacity:1;}
+.tier-name{font-family:var(--ff-head);font-size:8px;letter-spacing:.05em;text-transform:uppercase;}
+
+/* RANGE omit cell */
+.stat-cell.range-omit .stars,.stat-cell.range-omit .stn-btn,.stat-cell.range-omit .tier-name{opacity:.25;pointer-events:none;}
+.range-tog{font-family:var(--ff-head);font-size:7px;letter-spacing:.08em;padding:2px 5px;cursor:pointer;border:1px solid var(--border);border-radius:2px;background:transparent;color:var(--text-dim);transition:all .12s;margin-top:2px;text-transform:uppercase;}
+.range-tog:hover{border-color:var(--gold-dim);color:var(--gold);}
+.range-tog.rang-on{background:var(--gold-glow);border-color:var(--gold-dim);color:var(--gold);}
+
+/* WIELD compact */
+.wield-tog{display:inline-flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;flex-shrink:0;}
+.wield-btn{padding:5px 10px;font-family:var(--ff-head);font-size:10px;letter-spacing:.12em;cursor:pointer;background:var(--bg);color:var(--text-dim);border:none;transition:all .15s;}
+.wield-btn+.wield-btn{border-left:1px solid var(--border);}
+.wield-btn.wield-on{background:var(--gold-glow);color:var(--gold);}
+
+/* VARIANT CARD */
+.vcard{background:var(--surface2);border:1px solid var(--border);border-radius:4px;margin-bottom:9px;overflow:hidden;transition:box-shadow .15s;}
+.vcard.drag-over{box-shadow:0 0 0 2px var(--gold-dim);}
+.vcard-head{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(0,0,0,.25);border-bottom:1px solid var(--border);cursor:pointer;user-select:none;}
+.drag-handle{color:var(--text-dim);font-size:13px;cursor:grab;flex-shrink:0;padding:0 2px;transition:color .15s;}
+.drag-handle:hover{color:var(--text-sub);}
+.drag-handle:active{cursor:grabbing;}
+.vcard-tags{font-size:15px;letter-spacing:1px;min-width:24px;}
+.vcard-name{font-family:var(--ff-head);font-size:13px;color:var(--text);flex:1;}
+.vcard-wield{font-family:var(--ff-mono);font-size:11px;color:var(--text-sub);}
+.vcard-chevron{color:var(--text-dim);font-size:10px;transition:transform .2s;}
+.vcard.open .vcard-chevron{transform:rotate(180deg);}
+.vcard-body{padding:14px;display:none;}
+.vcard.open .vcard-body{display:block;}
+
+/* EFFECTS BUTTON */
+.eff-btn{display:flex;align-items:center;gap:7px;width:100%;padding:6px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;text-align:left;transition:border-color .15s;}
+.eff-btn:hover{border-color:var(--purple);}
+.eff-btn-ico{font-size:14px;flex-shrink:0;}
+.eff-btn-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--ff-mono);font-size:12px;color:var(--text-sub);}
+.eff-btn-edit{color:var(--text-dim);font-size:9px;font-family:var(--ff-head);letter-spacing:.08em;flex-shrink:0;}
+.eff-btn.has-eff .eff-btn-text{color:#c0a0e8;}
+.eff-btn.has-eff{border-color:var(--purple-dim);}
+
+/* COMPONENTS */
+.comp-row{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:6px;}
+.comp-name{width:150px;flex-shrink:0;}
+.comp-desc{flex:1;}
+.opt-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0;cursor:pointer;user-select:none;align-self:center;}
+.opt-wrap input{display:none;}
+.opt-track{width:32px;height:17px;border-radius:9px;border:1px solid var(--border);background:var(--bg);position:relative;transition:all .2s;}
+.opt-track::after{content:'';width:11px;height:11px;border-radius:50%;background:var(--text-dim);position:absolute;top:2px;left:2px;transition:all .2s;}
+.opt-wrap input:checked~.opt-track{background:var(--gold-glow);border-color:var(--gold-dim);}
+.opt-wrap input:checked~.opt-track::after{left:17px;background:var(--gold);}
+.opt-lbl{font-family:var(--ff-head);font-size:8px;letter-spacing:.1em;color:var(--text-sub);text-transform:uppercase;}
+
+/* NOTES */
+.note-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.note-dot{color:var(--gold-dim);font-size:20px;line-height:1;flex-shrink:0;}
+
+/* SHELF */
+.shelf-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.shelf-list{display:flex;flex-wrap:wrap;gap:7px;}
+.shelf-card{display:flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:border-color .15s;background:var(--bg);}
+.shelf-card:hover{border-color:var(--gold-dim);}
+.shelf-card.sel{border-color:var(--gold);background:var(--gold-glow);}
+.shelf-card-name{padding:6px 12px;font-family:var(--ff-head);font-size:11px;letter-spacing:.1em;color:var(--text);}
+.shelf-del{padding:6px 8px;color:var(--text-dim);border-left:1px solid var(--border);cursor:pointer;font-size:11px;background:transparent;border-top:none;border-right:none;border-bottom:none;transition:all .12s;}
+.shelf-del:hover{color:var(--red);background:var(--red-dim);}
+.md-block{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;font-family:var(--ff-mono);font-size:12px;color:var(--text-sub);white-space:pre-wrap;max-height:280px;overflow-y:auto;line-height:1.6;margin-top:12px;word-break:break-word;}
+
+/* FOOTER */
+#site-footer{background:var(--surface);border-top:1px solid var(--border);padding:13px 28px;text-align:center;color:var(--text-dim);font-family:var(--ff-head);font-size:9px;letter-spacing:.2em;text-transform:uppercase;}
+
+/* EFFECT FLYOUT */
+#eff-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s;}
+#eff-overlay.open{opacity:1;pointer-events:all;}
+#eff-flyout{position:fixed;top:0;right:0;bottom:0;width:440px;max-width:96vw;background:var(--surface);border-left:2px solid var(--border);z-index:201;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);}
+#eff-flyout.open{transform:translateX(0);}
+.fly-head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:rgba(0,0,0,.3);border-bottom:1px solid var(--border);flex-shrink:0;}
+.fly-title{font-family:var(--ff-head);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--purple);}
+.fly-variant-tag{font-family:var(--ff-mono);font-size:11px;color:var(--text-sub);margin-left:8px;}
+.fly-close{background:none;border:none;color:var(--text-sub);cursor:pointer;font-size:18px;padding:2px 6px;transition:color .15s;}
+.fly-close:hover{color:var(--text);}
+.fly-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;}
+.fly-tab{flex:1;padding:9px;font-family:var(--ff-head);font-size:9px;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;background:transparent;border:none;color:var(--text-dim);border-bottom:2px solid transparent;transition:all .15s;margin-bottom:-1px;}
+.fly-tab.active{color:var(--purple);border-bottom-color:var(--purple);}
+.fly-tab:hover:not(.active){color:var(--text-sub);}
+.fly-body{flex:1;overflow-y:auto;padding:16px 18px;}
+.fly-foot{padding:14px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;background:rgba(0,0,0,.2);}
+.fly-sub{font-family:var(--ff-head);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-sub);margin-bottom:8px;}
+.fly-divider{height:1px;background:var(--border);margin:16px 0;}
+.fly-note{font-size:12px;color:var(--text-dim);font-style:italic;margin-top:6px;}
+
+/* preview box */
+.eff-preview{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:9px 12px;font-family:var(--ff-mono);font-size:12px;color:var(--text-dim);min-height:30px;line-height:1.6;word-break:break-word;margin-bottom:14px;}
+.eff-preview.has-val{color:#c0a0e8;}
+
+/* statement rows */
+.stmt-item{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;margin-bottom:5px;}
+.stmt-cond{color:var(--purple);font-family:var(--ff-mono);font-size:12px;}
+.stmt-eff{color:#b0d0f8;font-family:var(--ff-mono);font-size:12px;}
+.stmt-always{color:var(--text-dim);font-style:italic;font-family:var(--ff-mono);font-size:12px;}
+.stmt-arrows{display:flex;flex-direction:column;gap:1px;flex-shrink:0;}
+.stmt-arrow{background:none;border:1px solid var(--border);color:var(--text-dim);cursor:pointer;font-size:9px;padding:1px 4px;border-radius:2px;line-height:1;transition:all .1s;}
+.stmt-arrow:hover:not(:disabled){border-color:var(--gold-dim);color:var(--gold);}
+.stmt-arrow:disabled{opacity:.2;cursor:not-allowed;}
+
+/* effect multi-select */
+.eff-ms{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:7px;max-height:130px;overflow-y:auto;margin-bottom:10px;}
+.eff-ms-item{display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:2px;cursor:pointer;transition:background .1s;user-select:none;}
+.eff-ms-item:hover{background:var(--surface3);}
+.eff-check{width:12px;height:12px;border:1px solid var(--border);border-radius:2px;flex-shrink:0;background:var(--bg);transition:all .1s;display:flex;align-items:center;justify-content:center;font-size:9px;}
+.eff-ms-item.ms-on .eff-check{background:var(--purple-dim);border-color:var(--purple);color:var(--purple);}
+.eff-ms-label{font-family:var(--ff-mono);font-size:12px;color:var(--text-sub);transition:color .1s;}
+.eff-ms-item.ms-on .eff-ms-label{color:#c0a0e8;}
+
+/* library items */
+.lib-item{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:5px 10px;margin-bottom:4px;}
+.lib-name{color:var(--gold);font-family:var(--ff-head);font-size:11px;letter-spacing:.06em;flex-shrink:0;}
+.lib-desc{color:var(--text-sub);font-size:13px;flex:1;}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--border-hi);}
+</style>
+</head>
+<body>
+
+<div id="site-header">
+  <div class="logo">⚔</div>
+  <div><h1>THREA ARMORY</h1><div class="sub">Weapon Type Builder</div></div>
+</div>
+
+<div class="main-wrap">
+
+  <div class="section">
+    <div class="stl"><span class="lbl">Type Definition</span><div class="rule"></div></div>
+    <div id="type-body"><div class="empty">Select or create a weapon type from the shelf below.</div></div>
+  </div><div class="sgap"></div>
+
+  <div class="section">
+    <div class="stl">
+      <span class="lbl">Variants</span>
+      <div class="rule"></div>
+      <button class="btn btn-purple btn-sm" onclick="openEffLib()" title="Open effect library">◈ Effects</button>
+      <button class="btn btn-ghost btn-sm" id="btn-collapse" onclick="toggleAllCards()">⊟ Collapse All</button>
+    </div>
+    <div id="variant-body"><div class="empty">No type selected.</div></div>
+  </div><div class="sgap"></div>
+
+  <div class="section">
+    <div class="stl"><span class="lbl">Components</span><div class="rule"></div></div>
+    <div id="comp-body"><div class="empty">No type selected.</div></div>
+  </div><div class="sgap"></div>
+
+  <div class="section">
+    <div class="stl"><span class="lbl">Additional Notes</span><div class="rule"></div></div>
+    <div id="notes-body"><div class="empty">No type selected.</div></div>
+  </div><div class="sgap"></div>
+
+  <div class="section">
+    <div class="shelf-row">
+      <div class="stl" style="flex:1;margin-bottom:0;min-width:0">
+        <span class="lbl">Weapon Types</span><div class="rule"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0">
+        <div class="seg" title="MD output format">
+          <button class="seg-btn seg-on" id="fmt-label" onclick="setFmt('label')">Label</button>
+          <button class="seg-btn" id="fmt-stars" onclick="setFmt('stars')">Stars</button>
+          <button class="seg-btn" id="fmt-range" onclick="setFmt('range')">Range</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="previewMD()">◉ Preview</button>
+        <button class="btn btn-ghost btn-sm" id="btn-copy" onclick="copyMD()" style="display:none">⎘ Copy</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportMD()">⬇ Export MD</button>
+        <button class="btn btn-primary btn-sm" onclick="createType()">＋ New Type</button>
+      </div>
+    </div>
+    <div class="shelf-list" id="shelf-list">
+      <span style="color:var(--text-dim);font-style:italic;font-size:14px">No types yet.</span>
+    </div>
+    <div id="md-preview"></div>
+  </div>
+
+</div>
+<div id="site-footer">Threa Armory &nbsp;·&nbsp; Weapon Type Builder &nbsp;·&nbsp; Export as Markdown</div>
+
+<!-- ARCHETYPE MODAL -->
+<div id="arch-modal" onclick="if(event.target===this)closeArchModal()">
+  <div class="arch-modal-box">
+    <div class="arch-modal-head">
+      <div>
+        <span class="arch-modal-title">Select Archetypes</span>
+        <span class="arch-modal-count" id="arch-count">(0 / 3)</span>
+      </div>
+      <button class="arch-modal-close" onclick="closeArchModal()">✕</button>
+    </div>
+    <div class="arch-modal-grid" id="arch-modal-grid"></div>
+    <div class="arch-modal-foot">
+      <button class="btn btn-ghost" onclick="closeArchModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="applyArchModal()">Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- EFFECT FLYOUT -->
+<div id="eff-overlay" onclick="closeEff()"></div>
+<div id="eff-flyout">
+  <div class="fly-head">
+    <div style="display:flex;align-items:baseline;gap:0">
+      <span class="fly-title">◈ Effect Editor</span>
+      <span class="fly-variant-tag" id="fly-variant-label"></span>
+    </div>
+    <button class="fly-close" onclick="closeEff()">✕</button>
+  </div>
+  <div class="fly-tabs">
+    <button class="fly-tab active" id="tb-builder" onclick="switchTab('builder')">Builder</button>
+    <button class="fly-tab" id="tb-library" onclick="switchTab('library')">Library</button>
+  </div>
+  <div class="fly-body">
+
+    <!-- BUILDER -->
+    <div id="tab-builder">
+      <div class="fly-sub">Current Effects</div>
+      <div class="eff-preview" id="eff-preview">—</div>
+      <div id="stmt-list"></div>
+      <div class="fly-divider"></div>
+      <div class="fly-sub">Add Statement</div>
+      <div class="field" style="margin-bottom:10px">
+        <span class="lbl-s">Condition / Trigger (optional)</span>
+        <select id="cond-select"></select>
+      </div>
+      <div style="margin-bottom:4px"><span class="lbl-s">Effects (select one or more)</span></div>
+      <div class="eff-ms" id="eff-ms"></div>
+      <button class="btn btn-purple" style="width:100%" onclick="addStmt()">＋ Add Statement</button>
+    </div>
+
+    <!-- LIBRARY -->
+    <div id="tab-library" style="display:none">
+      <div class="fly-note" style="margin-bottom:14px">The library is shared across all weapon types. Define conditions and effects here once, then compose them per variant in the Builder tab.</div>
+      <div class="fly-sub">Create Condition</div>
+      <div class="row c2" style="margin-bottom:6px">
+        <div class="field"><span class="lbl-s">Name</span><input type="text" id="lc-name" placeholder="e.g. parry"></div>
+        <div class="field"><span class="lbl-s">Description</span><input type="text" id="lc-desc" placeholder="On a successful parry…"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:16px" onclick="createLib('condition')">＋ Save Condition</button>
+      <div class="fly-divider"></div>
+      <div class="fly-sub">Create Effect</div>
+      <div class="row c2" style="margin-bottom:6px">
+        <div class="field"><span class="lbl-s">Name</span><input type="text" id="le-name" placeholder="e.g. bleed"></div>
+        <div class="field"><span class="lbl-s">Description</span><input type="text" id="le-desc" placeholder="Inflicts bleed over time…"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="width:100%;margin-bottom:16px" onclick="createLib('effect')">＋ Save Effect</button>
+      <div class="fly-divider"></div>
+      <div class="fly-sub">Library Contents</div>
+      <div id="lib-list"></div>
+    </div>
+
+  </div>
+  <div class="fly-foot">
+    <button class="btn btn-ghost" onclick="closeEff()">Cancel</button>
+    <button class="btn btn-purple" id="fly-apply-btn" onclick="applyEff()">Apply Changes</button>
+  </div>
+</div>
+
+<script>
+// ── CONSTANTS ──────────────────────────────────────────────
+
+const ARCHETYPES=[
+  {e:"⭐",n:"Base"},{e:"🔹",n:"Simple"},{e:"✨",n:"Enhanced"},{e:"🌟",n:"Prestige"},
+  {e:"🎭",n:"False"},{e:"📏",n:"Reach"},{e:"⚡",n:"Speed"},{e:"🪨",n:"Heavy"},
+  {e:"👐",n:"Dual"},{e:"✂️",n:"Slash"},{e:"📌",n:"Pierce"},{e:"🔨",n:"Blunt"},{e:"🎯",n:"Range"},
+]
+const TIERS=[
+  {t:0,l:"None",     r:"0",        s:"☆☆☆☆☆",c:"var(--t0)"},
+  {t:1,l:"Weak",     r:"1–33",     s:"✦☆☆☆☆",c:"var(--t1)"},
+  {t:2,l:"Low",      r:"34–68",    s:"★☆☆☆☆",c:"var(--t2)"},
+  {t:3,l:"Fair",     r:"69–105",   s:"★★☆☆☆",c:"var(--t3)"},
+  {t:4,l:"Good",     r:"106–144",  s:"★★★☆☆",c:"var(--t4)"},
+  {t:5,l:"Great",    r:"145–181",  s:"★★★★☆",c:"var(--t5)"},
+  {t:6,l:"High",     r:"182–216",  s:"★★★★★",c:"var(--t6)"},
+  {t:7,l:"Excellent",r:"217–249",  s:"★★★★✷",c:"var(--t7)"},
+  {t:8,l:"Epic",     r:"250–255",  s:"✷✷✷✷✷",c:"var(--t8)"},
+]
+const STATS=["Slash","Pierce","Blunt","Reach","Range","Speed","Defense"]
+
+// ── STATE ──────────────────────────────────────────────────
+
+let S={ types:[], sel:null, fmt:"label" }
+let EL={
+  conditions:[
+    {name:"parry",   desc:"On a successful parry"},
+    {name:"critical",desc:"On a critical hit"},
+    {name:"strike",  desc:"On any successful hit"},
+    {name:"perch",   desc:"While braced / stationary"},
+    {name:"pivot",   desc:"On a pivot or reposition"},
+  ],
+  effects:[
+    {name:"bleed",          desc:"Inflicts bleed damage over time"},
+    {name:"bleed+",         desc:"Enhanced bleed"},
+    {name:"breach",         desc:"Reduces target's defensive capability"},
+    {name:"daze",           desc:"Reduces agility and reaction speed"},
+    {name:"disarm%+",       desc:"Increased disarm chance"},
+    {name:"critical%+",     desc:"Increased critical hit chance"},
+    {name:"splash",         desc:"Area-of-effect damage on hit"},
+    {name:"regen+",         desc:"Increased regeneration while active"},
+    {name:"parry+",         desc:"Improved parry effectiveness"},
+    {name:"resist stagger", desc:"Reduced stagger when struck"},
+  ]
+}
+
+let flyVID=null, flyStmts=[], flyLibOnly=false
+
+// ── PERSIST ────────────────────────────────────────────────
+
+function save(){
+  try{localStorage.setItem("threa_v5",JSON.stringify(S));localStorage.setItem("threa_el",JSON.stringify(EL))}catch(e){}
+}
+function load(){
+  try{
+    const r=localStorage.getItem("threa_v5");if(r)S=JSON.parse(r)
+    const e=localStorage.getItem("threa_el"); if(e)EL=JSON.parse(e)
+  }catch(e){}
+}
+
+// ── HELPERS ────────────────────────────────────────────────
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function sel(){return S.types.find(t=>t.id===S.sel)||null}
+function tier(n){return TIERS[Math.max(0,Math.min(8,n??0))]}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+
+function stmtsToStr(stmts){
+  if(!stmts||!stmts.length)return "—"
+  return stmts.map(st=>{
+    const effs=st.effects.join(", ")
+    return st.condition?`${st.condition}: ${effs};`:`${effs};`
+  }).join(" ")
+}
+
+function mkVariant(){
+  return{id:uid(),tags:[],name:"",slash:4,pierce:4,blunt:4,
+         reach:4,range:2,rangeOmit:false,speed:4,defense:4,
+         wield:"1H",description:"",statements:[]}
+}
+
+// ── MD FORMAT ──────────────────────────────────────────────
+
+function setFmt(f){
+  S.fmt=f; save()
+  document.querySelectorAll(".seg-btn").forEach(b=>b.classList.remove("seg-on"))
+  document.getElementById("fmt-"+f).classList.add("seg-on")
+}
+
+function fmtStat(v,stat){
+  const k=stat.toLowerCase()
+  const tr=tier(v[k])
+  if(S.fmt==="stars") return tr.s
+  if(S.fmt==="range") return tr.r
+  return tr.l
+}
+
+// ── MUTATIONS ──────────────────────────────────────────────
+
+function createType(){
+  const t={id:uid(),name:"New Type",people:"",description:"",
+           variants:[{...mkVariant(),name:"Base",tags:["⭐"]}],components:[],notes:[]}
+  S.types.push(t);S.sel=t.id;save();render()
+}
+function deleteType(id){
+  if(!confirm("Delete this weapon type?"))return
+  S.types=S.types.filter(t=>t.id!==id)
+  if(S.sel===id)S.sel=S.types[0]?.id||null
+  save();render()
+}
+function selectType(id){S.sel=S.sel===id?null:id;save();render()}
+function setField(f,v){const t=sel();if(!t)return;t[f]=v;save();if(f==="name")renderShelf()}
+
+function addVariant(){const t=sel();if(!t)return;t.variants.push(mkVariant());save();renderVariants()}
+function delVariant(vid){const t=sel();if(!t)return;t.variants=t.variants.filter(v=>v.id!==vid);save();renderVariants()}
+function setVF(vid,f,v){const t=sel();if(!t)return;const vv=t.variants.find(x=>x.id===vid);if(!vv)return;vv[f]=v;save()}
+function removeTag(vid,e){
+  const t=sel();if(!t)return
+  const v=t.variants.find(x=>x.id===vid);if(!v)return
+  v.tags=v.tags.filter(x=>x!==e);save()
+  // update header tags and selected display without full re-render
+  const head=document.querySelector(`#vc-${vid} .vcard-tags`)
+  if(head)head.textContent=v.tags.join("")||"—"
+  renderTagDisplay(vid,v.tags)
+}
+
+// ── ARCHETYPE MODAL ────────────────────────────────────────
+
+let archVID=null, archSel=[]
+
+const ARCH_DESCS={
+  "⭐":"The fundamental form. All variants deviate from this.",
+  "🔹":"Low cost, fewer components, mass-produced.",
+  "✨":"Improved over Base; better balance and materials.",
+  "🌟":"High-performance, complex. Requires master-level craft.",
+  "🎭":"Failed Prestige attempt. Unstable or incomplete.",
+  "📏":"Greater striking reach than Base.",
+  "⚡":"Optimised for speed; sacrifices power or reach.",
+  "🪨":"Built for mass and impact; slower, more durable.",
+  "👐":"Designed for dual-wielding; grants bonus effects.",
+  "✂️":"Focused on slash damage and bleed interactions.",
+  "📌":"Focused on pierce damage and armour defeat.",
+  "🔨":"Focused on blunt damage and posture disruption.",
+  "🎯":"Optimised for throwing or projection.",
+}
+
+function openArchModal(vid){
+  const t=sel();if(!t)return
+  const v=t.variants.find(x=>x.id===vid);if(!v)return
+  archVID=vid
+  archSel=[...v.tags]
+  renderArchModal()
+  document.getElementById("arch-modal").classList.add("open")
+}
+function closeArchModal(){
+  document.getElementById("arch-modal").classList.remove("open")
+  archVID=null; archSel=[]
+}
+function applyArchModal(){
+  const t=sel();if(!t)return
+  const v=t.variants.find(x=>x.id===archVID);if(!v)return
+  v.tags=[...archSel]; save()
+  const head=document.querySelector(`#vc-${archVID} .vcard-tags`)
+  if(head)head.textContent=v.tags.join("")||"—"
+  renderTagDisplay(archVID,v.tags)
+  closeArchModal()
+}
+function toggleArchOpt(e){
+  const i=archSel.indexOf(e)
+  if(i>-1){archSel.splice(i,1)}
+  else if(archSel.length<3){archSel.push(e)}
+  renderArchModal()
+}
+function renderArchModal(){
+  const cnt=document.getElementById("arch-count")
+  cnt.textContent=`(${archSel.length} / 3)`
+  cnt.style.color=archSel.length===3?"var(--gold)":"var(--text-sub)"
+  document.getElementById("arch-modal-grid").innerHTML=ARCHETYPES.map(a=>{
+    const on=archSel.includes(a.e), off=!on&&archSel.length>=3
+    return `<div class="arch-option ${on?"arch-opt-on":""} ${off?"arch-opt-off":""}"
+      onclick="toggleArchOpt('${a.e}')">
+      <span class="arch-opt-e">${a.e}</span>
+      <div class="arch-opt-body">
+        <div class="arch-opt-name">${a.n}</div>
+        <div class="arch-opt-desc">${ARCH_DESCS[a.e]||""}</div>
+      </div>
+    </div>`
+  }).join("")
+}
+function renderTagDisplay(vid,tags){
+  const el=document.getElementById("atags-"+vid); if(!el)return
+  el.innerHTML=tags.map(e=>{
+    const a=ARCHETYPES.find(x=>x.e===e)||{e,n:e}
+    return `<span class="arch-tag"><span>${a.e}</span><span class="arch-tag-n">${a.n}</span><button class="arch-tag-rm" onclick="removeTag('${vid}','${e}')" title="Remove">✕</button></span>`
+  }).join("")+`<button class="arch-edit-btn" onclick="openArchModal('${vid}')">＋ Edit</button>`
+}
+function adjStat(vid,stat,d){
+  const t=sel();if(!t)return
+  const v=t.variants.find(x=>x.id===vid);if(!v)return
+  const k=stat.toLowerCase();v[k]=Math.max(0,Math.min(8,(v[k]??0)+d));save();renderVariants()
+}
+function setWield(vid,w){setVF(vid,"wield",w);renderVariants()}
+function toggleRangeOmit(vid){
+  const t=sel();if(!t)return
+  const v=t.variants.find(x=>x.id===vid);if(!v)return
+  v.rangeOmit=!v.rangeOmit;save();renderVariants()
+}
+
+function addComp(){const t=sel();if(!t)return;t.components.push({id:uid(),name:"",description:"",optional:false});save();renderComps()}
+function delComp(cid){const t=sel();if(!t)return;t.components=t.components.filter(c=>c.id!==cid);save();renderComps()}
+function setComp(cid,f,val){const t=sel();if(!t)return;const c=t.components.find(x=>x.id===cid);if(!c)return;c[f]=val;save()}
+
+function addNote(){const t=sel();if(!t)return;t.notes.push("");save();renderNotes()}
+function delNote(i){const t=sel();if(!t)return;t.notes.splice(i,1);save();renderNotes()}
+function setNote(i,val){const t=sel();if(!t)return;t.notes[i]=val;save()}
+
+// ── DRAG TO REORDER ────────────────────────────────────────
+
+let dragSrcId=null
+
+function onDragStart(e,vid){
+  dragSrcId=vid
+  e.dataTransfer.effectAllowed="move"
+  setTimeout(()=>{const el=document.getElementById("vc-"+vid);if(el)el.style.opacity=".4"},0)
+}
+function onDragEnd(vid){
+  const el=document.getElementById("vc-"+vid);if(el)el.style.opacity=""
+  document.querySelectorAll(".vcard").forEach(c=>c.classList.remove("drag-over"))
+}
+function onDragOver(e,vid){
+  e.preventDefault();e.dataTransfer.dropEffect="move"
+  document.querySelectorAll(".vcard").forEach(c=>c.classList.remove("drag-over"))
+  if(vid!==dragSrcId){const el=document.getElementById("vc-"+vid);if(el)el.classList.add("drag-over")}
+}
+function onDrop(e,vid){
+  e.preventDefault()
+  if(!dragSrcId||dragSrcId===vid)return
+  const t=sel();if(!t)return
+  const from=t.variants.findIndex(v=>v.id===dragSrcId)
+  const to  =t.variants.findIndex(v=>v.id===vid)
+  if(from<0||to<0)return
+  const [item]=t.variants.splice(from,1)
+  t.variants.splice(to,0,item)
+  save();renderVariants()
+}
+
+// ── COLLAPSE / EXPAND ALL ──────────────────────────────────
+
+function toggleAllCards(){
+  const cards=[...document.querySelectorAll(".vcard")]
+  const anyOpen=cards.some(c=>c.classList.contains("open"))
+  cards.forEach(c=>{ if(anyOpen)c.classList.remove("open"); else c.classList.add("open") })
+  document.getElementById("btn-collapse").textContent=anyOpen?"⊞ Expand All":"⊟ Collapse All"
+}
+
+function toggleVC(vid){
+  const c=document.getElementById("vc-"+vid);if(!c)return
+  c.classList.toggle("open")
+  const cards=[...document.querySelectorAll(".vcard")]
+  const anyOpen=cards.some(x=>x.classList.contains("open"))
+  document.getElementById("btn-collapse").textContent=anyOpen?"⊟ Collapse All":"⊞ Expand All"
+}
+
+// ── EFFECT FLYOUT ──────────────────────────────────────────
+
+function openEff(vid){
+  const t=sel();if(!t)return
+  const v=t.variants.find(x=>x.id===vid);if(!v)return
+  flyVID=vid; flyLibOnly=false
+  flyStmts=JSON.parse(JSON.stringify(v.statements||[]))
+  document.getElementById("fly-variant-label").textContent="— "+( v.name||"Unnamed")
+  document.getElementById("fly-apply-btn").style.display=""
+  switchTab("builder");renderBuilder();populateOptions()
+  document.getElementById("eff-flyout").classList.add("open")
+  document.getElementById("eff-overlay").classList.add("open")
+}
+
+function openEffLib(){
+  flyVID=null; flyLibOnly=true; flyStmts=[]
+  document.getElementById("fly-variant-label").textContent="— Library"
+  document.getElementById("fly-apply-btn").style.display="none"
+  switchTab("library");renderLibList()
+  document.getElementById("eff-flyout").classList.add("open")
+  document.getElementById("eff-overlay").classList.add("open")
+}
+
+function closeEff(){
+  document.getElementById("eff-flyout").classList.remove("open")
+  document.getElementById("eff-overlay").classList.remove("open")
+  flyVID=null;flyStmts=[]
+}
+
+function applyEff(){
+  if(!flyVID)return
+  const t=sel();if(!t)return
+  const v=t.variants.find(x=>x.id===flyVID);if(!v)return
+  v.statements=JSON.parse(JSON.stringify(flyStmts))
+  save();renderVariants();closeEff()
+}
+
+function switchTab(name){
+  document.getElementById("tab-builder").style.display=name==="builder"?"block":"none"
+  document.getElementById("tab-library").style.display=name==="library"?"block":"none"
+  document.getElementById("tb-builder").className="fly-tab"+(name==="builder"?" active":"")
+  document.getElementById("tb-library").className="fly-tab"+(name==="library"?" active":"")
+  if(name==="library")renderLibList()
+}
+
+function addStmt(){
+  const cond=document.getElementById("cond-select").value
+  const checked=[...document.querySelectorAll(".eff-ms-item.ms-on")].map(el=>el.dataset.val)
+  if(!checked.length)return
+  flyStmts.push({condition:cond||null,effects:checked})
+  renderBuilder()
+  document.getElementById("cond-select").value=""
+  document.querySelectorAll(".eff-ms-item").forEach(el=>el.classList.remove("ms-on"))
+}
+
+function removeStmt(i){flyStmts.splice(i,1);renderBuilder()}
+
+function moveStmt(i,dir){
+  const j=i+dir
+  if(j<0||j>=flyStmts.length)return
+  ;[flyStmts[i],flyStmts[j]]=[flyStmts[j],flyStmts[i]]
+  renderBuilder()
+}
+
+function toggleMS(el){el.classList.toggle("ms-on")}
+
+function renderBuilder(){
+  const str=stmtsToStr(flyStmts)
+  const prev=document.getElementById("eff-preview")
+  prev.textContent=str
+  prev.className="eff-preview"+(str!=="—"?" has-val":"")
+  document.getElementById("stmt-list").innerHTML=flyStmts.map((st,i)=>{
+    const condH=st.condition
+      ?`<span class="stmt-cond">${esc(st.condition)}:</span>`
+      :`<span class="stmt-always">always:</span>`
+    const effH=`<span class="stmt-eff">${st.effects.map(esc).join(", ")}</span>`
+    return `<div class="stmt-item">
+      <div class="stmt-arrows">
+        <button class="stmt-arrow" onclick="moveStmt(${i},-1)" ${i===0?"disabled":""}>▲</button>
+        <button class="stmt-arrow" onclick="moveStmt(${i},1)"  ${i===flyStmts.length-1?"disabled":""}>▼</button>
+      </div>
+      <div style="flex:1;font-size:13px">${condH} ${effH}</div>
+      <button class="btn btn-danger btn-icon btn-sm" onclick="removeStmt(${i})">✕</button>
+    </div>`
+  }).join("")
+}
+
+function populateOptions(){
+  document.getElementById("cond-select").innerHTML=
+    `<option value="">(None — always active)</option>`
+    +EL.conditions.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("")
+  document.getElementById("eff-ms").innerHTML=
+    EL.effects.map(e=>`
+      <div class="eff-ms-item" data-val="${esc(e.name)}" onclick="toggleMS(this)" title="${esc(e.desc)}">
+        <div class="eff-check">✓</div>
+        <span class="eff-ms-label">${esc(e.name)}</span>
+      </div>`).join("")
+}
+
+function createLib(type){
+  const n=document.getElementById(type==="condition"?"lc-name":"le-name")
+  const d=document.getElementById(type==="condition"?"lc-desc":"le-desc")
+  const name=n.value.trim(),desc=d.value.trim()
+  if(!name)return
+  const arr=type==="condition"?EL.conditions:EL.effects
+  if(arr.some(x=>x.name.toLowerCase()===name.toLowerCase())){alert("Already in library.");return}
+  arr.push({name,desc});save()
+  n.value="";d.value=""
+  populateOptions();renderLibList()
+}
+function deleteLib(type,i){
+  if(!confirm("Remove from library?"))return
+  const arr=type==="condition"?EL.conditions:EL.effects
+  arr.splice(i,1);save();populateOptions();renderLibList()
+}
+function renderLibList(){
+  const sec=(title,items,type)=>`
+    <div style="font-family:var(--ff-head);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-sub);margin:10px 0 6px">${title}</div>
+    ${!items.length?`<div style="color:var(--text-dim);font-style:italic;font-size:13px">None</div>`:
+      items.map((it,i)=>`<div class="lib-item">
+        <span class="lib-name">${esc(it.name)}</span>
+        <span class="lib-desc">${esc(it.desc)}</span>
+        <button class="btn btn-danger btn-icon btn-sm" onclick="deleteLib('${type}',${i})">✕</button>
+      </div>`).join("")}`
+  document.getElementById("lib-list").innerHTML=sec("Conditions",EL.conditions,"condition")+sec("Effects",EL.effects,"effect")
+}
+
+// ── RENDER ─────────────────────────────────────────────────
+
+function render(){renderType();renderVariants();renderComps();renderNotes();renderShelf()}
+
+function renderType(){
+  const el=document.getElementById("type-body"),t=sel()
+  if(!t){el.innerHTML=`<div class="empty">Select or create a weapon type from the shelf below.</div>`;return}
+  el.innerHTML=`
+    <div class="row c2">
+      <div class="field">
+        <span class="lbl-s">Type Name</span>
+        <input type="text" value="${esc(t.name)}" oninput="setField('name',this.value)" placeholder="e.g. Greataxe">
+      </div>
+      <div class="field">
+        <span class="lbl-s">Weapon of Choice of the…</span>
+        <input type="text" value="${esc(t.people)}" oninput="setField('people',this.value)" placeholder="e.g. Velhari">
+      </div>
+    </div>
+    <div class="field">
+      <span class="lbl-s">Description</span>
+      <textarea oninput="setField('description',this.value)"
+        placeholder="Cultural context, fighting philosophy, historical notes…">${esc(t.description)}</textarea>
+    </div>`
+}
+
+function renderVariants(){
+  const el=document.getElementById("variant-body"),t=sel()
+  if(!t){el.innerHTML=`<div class="empty">No type selected.</div>`;return}
+  let html=""
+  for(const v of t.variants){
+    const tagStr=v.tags.join("")||"—"
+    const effStr=stmtsToStr(v.statements||[])
+    const hasEff=effStr!=="—"
+    html+=`
+    <div class="vcard open" id="vc-${v.id}"
+      draggable="true"
+      ondragstart="onDragStart(event,'${v.id}')"
+      ondragend="onDragEnd('${v.id}')"
+      ondragover="onDragOver(event,'${v.id}')"
+      ondrop="onDrop(event,'${v.id}')">
+      <div class="vcard-head" onclick="toggleVC('${v.id}')">
+        <span class="drag-handle" onclick="event.stopPropagation()" title="Drag to reorder">⠿</span>
+        <span class="vcard-tags">${tagStr}</span>
+        <span class="vcard-name">${esc(v.name)||'<em style="color:var(--text-dim);font-style:italic">Unnamed</em>'}</span>
+        <span class="vcard-wield">${v.wield}</span>
+        <button class="btn btn-danger btn-icon btn-sm" onclick="event.stopPropagation();delVariant('${v.id}')">✕</button>
+        <span class="vcard-chevron">▼</span>
+      </div>
+      <div class="vcard-body">
+
+        <div style="display:flex;align-items:flex-end;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+          <div class="field" style="flex:1;min-width:180px">
+            <span class="lbl-s">Variant Name</span>
+            <input type="text" value="${esc(v.name)}"
+              oninput="setVF('${v.id}','name',this.value);(function(el,val){el&&(el.innerHTML=val||'<em style=\\'color:var(--text-dim);font-style:italic\\'>Unnamed</em>')})(document.querySelector('#vc-${v.id} .vcard-name'),this.value)"
+              placeholder="e.g. Longsword">
+          </div>
+          <div class="field" style="flex-shrink:0">
+            <span class="lbl-s">Archetypes</span>
+            <div class="arch-selected" id="atags-${v.id}">
+              ${v.tags.map(e=>{
+                const a=ARCHETYPES.find(x=>x.e===e)||{e,n:e}
+                return `<span class="arch-tag"><span>${a.e}</span><span class="arch-tag-n">${a.n}</span><button class="arch-tag-rm" onclick="removeTag('${v.id}','${e}')" title="Remove">✕</button></span>`
+              }).join("")}
+              <button class="arch-edit-btn" onclick="openArchModal('${v.id}')">＋ Edit</button>
+            </div>
+          </div>
+          <div class="field" style="flex-shrink:0">
+            <span class="lbl-s">Wield</span>
+            <div class="wield-tog">
+              <button class="wield-btn ${v.wield==="1H"?"wield-on":""}" onclick="setWield('${v.id}','1H')">1H</button>
+              <button class="wield-btn ${v.wield==="2H"?"wield-on":""}" onclick="setWield('${v.id}','2H')">2H</button>
+            </div>
+          </div>
+        </div>
+
+        <span class="lbl-s">Stats</span>
+        <div class="stats-grid">
+          ${STATS.map(stat=>{
+            const k=stat.toLowerCase()
+            const tr=tier(v[k])
+            const isRange=stat==="Range"
+            const omit=isRange&&v.rangeOmit
+            return `<div class="stat-cell${omit?" range-omit":""}">
+              <div class="stat-lbl">${stat}</div>
+              <div class="stat-ctrl">
+                <button class="stn-btn" onclick="adjStat('${v.id}','${stat}',-1)" ${(v[k]??0)<=0||omit?"disabled":""}>−</button>
+                <span class="stars" style="color:${tr.c}" data-tip="${tr.l} · ${tr.r}">${omit?"☆☆☆☆☆":tr.s}</span>
+                <button class="stn-btn" onclick="adjStat('${v.id}','${stat}',1)" ${(v[k]??0)>=8||omit?"disabled":""}>+</button>
+              </div>
+              <div class="tier-name" style="color:${omit?"var(--text-dim)":tr.c}">${omit?"omit":tr.l}</div>
+              ${isRange?`<button class="range-tog${omit?" rang-on":""}" onclick="toggleRangeOmit('${v.id}')" title="Omit Range from output (defaults to Low)">${omit?"include":"omit"}</button>`:""}
+            </div>`
+          }).join("")}
+        </div>
+
+        <div class="field" style="margin-top:10px">
+          <span class="lbl-s">Variant Description</span>
+          <textarea oninput="setVF('${v.id}','description',this.value)"
+            placeholder="Design intent and combat role…">${esc(v.description)}</textarea>
+        </div>
+
+        <div style="margin-top:10px">
+          <span class="lbl-s">Effects</span>
+          <button class="eff-btn ${hasEff?"has-eff":""}" onclick="openEff('${v.id}')">
+            <span class="eff-btn-ico">◈</span>
+            <span class="eff-btn-text">${esc(effStr)}</span>
+            <span class="eff-btn-edit">Edit</span>
+          </button>
+        </div>
+
+      </div>
+    </div>`
+  }
+  html+=`<div style="margin-top:10px"><button class="btn btn-ghost" onclick="addVariant()">＋ Add Variant</button></div>`
+  el.innerHTML=html
+}
+
+function renderComps(){
+  const el=document.getElementById("comp-body"),t=sel()
+  if(!t){el.innerHTML=`<div class="empty">No type selected.</div>`;return}
+  let html=""
+  for(const c of t.components){
+    html+=`<div class="comp-row">
+      <div class="field comp-name"><span class="lbl-s">Name</span>
+        <input type="text" value="${esc(c.name)}" oninput="setComp('${c.id}','name',this.value)" placeholder="e.g. Blade"></div>
+      <div class="field comp-desc"><span class="lbl-s">Description</span>
+        <input type="text" value="${esc(c.description)}" oninput="setComp('${c.id}','description',this.value)" placeholder="Role and function…"></div>
+      <label class="opt-wrap" title="Mark as optional">
+        <input type="checkbox" ${c.optional?"checked":""} onchange="setComp('${c.id}','optional',this.checked)">
+        <div class="opt-track"></div><span class="opt-lbl">Optional</span>
+      </label>
+      <button class="btn btn-danger btn-icon" onclick="delComp('${c.id}')">✕</button>
+    </div>`
+  }
+  html+=`<button class="btn btn-ghost" onclick="addComp()">＋ Add Component</button>`
+  el.innerHTML=html
+}
+
+function renderNotes(){
+  const el=document.getElementById("notes-body"),t=sel()
+  if(!t){el.innerHTML=`<div class="empty">No type selected.</div>`;return}
+  let html=""
+  for(let i=0;i<t.notes.length;i++){
+    html+=`<div class="note-row">
+      <span class="note-dot">·</span>
+      <input type="text" value="${esc(t.notes[i])}" oninput="setNote(${i},this.value)" placeholder="Additional note or rule…" style="flex:1">
+      <button class="btn btn-danger btn-icon btn-sm" onclick="delNote(${i})">✕</button>
+    </div>`
+  }
+  html+=`<button class="btn btn-ghost" onclick="addNote()">＋ Add Note</button>`
+  el.innerHTML=html
+}
+
+function renderShelf(){
+  const el=document.getElementById("shelf-list")
+  if(!S.types.length){el.innerHTML=`<span style="color:var(--text-dim);font-style:italic;font-size:14px">No types yet. Press "＋ New Type" to begin.</span>`;return}
+  el.innerHTML=S.types.map(t=>`
+    <div class="shelf-card ${S.sel===t.id?"sel":""}" onclick="selectType('${t.id}')">
+      <span class="shelf-card-name">${esc(t.name)||"Unnamed"}</span>
+      <button class="shelf-del" onclick="event.stopPropagation();deleteType('${t.id}')" title="Delete">✕</button>
+    </div>`).join("")
+}
+
+// ── MD GENERATION ──────────────────────────────────────────
+
+function generateMD(t){
+  const L=[]
+  L.push(`## ${t.name}`,"")
+  L.push(`Type: **${t.name}** — Weapon of Choice of the **${t.people||"…"}**`)
+  L.push(`Description: ${t.description||"—"}`,"")
+  const cols=["Tag","Variant","Slash","Pierce","Blunt","Reach","Range","Speed","Defense","Wield","Effects"]
+  const rows=t.variants.map(v=>[
+    v.tags.join("")||"—",v.name||"—",
+    fmtStat(v,"Slash"),fmtStat(v,"Pierce"),fmtStat(v,"Blunt"),
+    fmtStat(v,"Reach"),fmtStat(v,"Range"),fmtStat(v,"Speed"),fmtStat(v,"Defense"),
+    v.wield,stmtsToStr(v.statements||[])
+  ])
+  const ws=cols.map((h,i)=>Math.max(h.length,...rows.map(r=>(r[i]||"").length)))
+  const pad=(s,w)=>(s||"")+" ".repeat(Math.max(0,w-(s||"").length))
+  L.push("| "+cols.map((h,i)=>pad(h,ws[i])).join(" | ")+" |")
+  L.push("| "+ws.map(w=>"-".repeat(w)).join(" | ")+" |")
+  rows.forEach(r=>L.push("| "+r.map((c,i)=>pad(c,ws[i])).join(" | ")+" |"))
+  L.push("")
+  if(t.components.length){
+    L.push("Components: "+t.components.map(c=>c.optional?`[${c.name}]`:c.name).join(", "),"","Component Descriptions","")
+    t.components.forEach(c=>L.push(`- ${c.optional?`[${c.name}]`:c.name}: ${c.description||"—"}`))
+    L.push("")
+  }
+  if(t.variants.length){
+    L.push("Variant Descriptions","")
+    t.variants.forEach(v=>L.push(`- ${v.name||"—"}: ${v.description||"—"}`))
+    L.push("")
+  }
+  if(t.notes.length){
+    L.push("Additional Notes","")
+    t.notes.forEach(n=>L.push(`- ${n||"—"}`))
+    L.push("")
+  }
+  L.push("---")
+  return L.join("\n")
+}
+
+let _lastMD=""
+
+function previewMD(){
+  const t=sel()
+  const copyBtn=document.getElementById("btn-copy")
+  if(!t){
+    document.getElementById("md-preview").innerHTML=`<div class="empty" style="margin-top:10px">No type selected.</div>`
+    copyBtn.style.display="none"; _lastMD=""; return
+  }
+  _lastMD=generateMD(t)
+  document.getElementById("md-preview").innerHTML=`<div class="md-block">${esc(_lastMD)}</div>`
+  copyBtn.style.display=""
+}
+
+function copyMD(){
+  if(!_lastMD){previewMD();if(!_lastMD)return}
+  navigator.clipboard.writeText(_lastMD).then(()=>{
+    const b=document.getElementById("btn-copy")
+    const orig=b.textContent; b.textContent="✓ Copied"
+    setTimeout(()=>{b.textContent=orig},1800)
+  }).catch(()=>{
+    // fallback
+    const ta=document.createElement("textarea")
+    ta.value=_lastMD; ta.style.position="fixed"; ta.style.opacity="0"
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy")
+    document.body.removeChild(ta)
+  })
+}
+
+function exportMD(){
+  const t=sel();if(!t){alert("Select a weapon type first.");return}
+  _lastMD=generateMD(t)
+  const a=document.createElement("a")
+  a.href=URL.createObjectURL(new Blob([_lastMD],{type:"text/markdown;charset=utf-8"}))
+  a.download=(t.name||"weapon").toLowerCase().replace(/\s+/g,"-")+".md"
+  a.click()
+  document.getElementById("md-preview").innerHTML=`<div class="md-block">${esc(_lastMD)}</div>`
+  document.getElementById("btn-copy").style.display=""
+}
+
+// ── INIT ───────────────────────────────────────────────────
+
+load()
+// Sync format selector UI
+document.querySelectorAll(".seg-btn").forEach(b=>b.classList.remove("seg-on"))
+document.getElementById("fmt-"+(S.fmt||"label")).classList.add("seg-on")
+render()
+</script>
+</body>
+</html>
